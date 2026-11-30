@@ -140,7 +140,10 @@ Each rule is stated once, here or in the step it belongs to.
 - **Closing keywords.** `Closes #<n>` appears in the PR body and in the squash body,
   for the issue this run delivers, and nowhere else. GitHub ignores negation, so
   `not Closes #5` closes #5. Every other issue gets `Part of #<n>` or a bare `#<n>`.
-  Branch commits carry `(#<n>)` in the title and no keyword.
+  Branch commits carry `(#<n>)` in the title and no keyword. When the work item lives
+  in another repo, write `Closes <owner>/<repo>#<n>`, or `Part of <owner>/<repo>#<n>`
+  when that issue still needs more work (such as a pin bump). It closes only if the
+  person who merges has write access on that repo.
 - **Merge only by squash**, and only after the person chose it. Never force past branch
   protection.
 
@@ -414,8 +417,11 @@ step 10 proposed any:
    Closes #<n>"
    ```
 
-4. Read `gh issue view <n> --json state`. If it is still open after 10 seconds, close
-   it by hand with a comment that names the PR and the squash commit. The PR body's
+   For a work item in another repo, the body says `Closes <owner>/<repo>#<n>` (or
+   `Part of`, as the PR body does).
+4. Read `gh issue view <n> --repo <issue repo> --json state` (the work item's own
+   repo). If it is still open after 10 seconds and the keyword was `Closes`, close it
+   by hand with a comment that names the PR and the squash commit. The PR body's
    keyword alone has left issues open after a squash-merge with a custom body.
 
 **Clean up** (after a merge, or for "clean up only"):

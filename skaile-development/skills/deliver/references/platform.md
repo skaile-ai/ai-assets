@@ -132,6 +132,15 @@ The PR template starts with an `Owner:` line and has a `Verified` section that w
 proof of a run: the test output, the `API is running` line for a backend change, a
 screenshot for a UI change.
 
+## A workspaces PR for a platform issue (step 8, step 12)
+
+The `Closing keywords` rule in `SKILL.md` covers this case. A platform issue that only
+tracks a workspaces change (its text says it closes when the workspaces PR merges)
+gets `Closes skaile-ai/platform#<n>` in the workspaces PR body and in the squash body:
+nothing else closes it, and a dependent issue stays blocked until it closes. An issue
+that also needs the pin bump stays open: write `Part of skaile-ai/platform#<n>` there.
+After the merge, check it with `gh issue view <n> --repo skaile-ai/platform --json state`.
+
 ## Known flaky CI signatures (step 9)
 
 Documented in the platform `docs/troubleshooting.md`. Classify them as unrelated. Do
@@ -197,9 +206,3 @@ Nothing deploys on a plain merge to `main`. The release and the deploy are one e
 
 So the final report says `Deployed: no - waits for the next platform Version PR` (or
 the workspaces hop it waits on), never just `merged`.
-
-When the work item is a platform issue that only tracks the workspaces change (its text
-says it closes when the workspaces PR merges), the workspaces PR body says
-`Closes skaile-ai/platform#<n>`: nothing else closes it, and a dependent issue stays
-blocked until it closes. An issue that also needs the pin bump stays open: write
-`Part of skaile-ai/platform#<n>` there.
