@@ -429,7 +429,8 @@ step 10 proposed any:
    (or `Part of`, as the PR body does).
 4. Read `gh issue view <n> --repo <issue_repo> --json state`. If it is still open after
    10 seconds and the keyword was `Closes`, close it by hand with a comment that names
-   the PR and the squash commit. The PR body's keyword alone has left issues open after a squash-merge with a custom body.
+   the PR and the squash commit. The PR body's keyword alone has left issues open after
+   a squash-merge with a custom body.
 
 **Clean up** (after a merge, or for "clean up only"):
 
