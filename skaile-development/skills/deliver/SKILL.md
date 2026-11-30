@@ -16,8 +16,9 @@ description: >-
   which start from finished work on a branch and never merge. Do not use for questions,
   diagnosis or code explanation, for reviewing someone else's existing code, for plans or
   design proposals, for filing an issue when implementation is explicitly deferred, for
-  throwaway local experiments, or for work spanning several repositories.
-version: 2.1.1
+  throwaway local experiments, or for a change spanning several repositories (a change in
+  one repo whose tracking issue lives in another is fine).
+version: 2.2.0
 metadata:
   tags:
   - "deliver"
@@ -199,15 +200,16 @@ person commits them or passes them in `allowed_dirty`. The worktree branches off
 ## 3. Issue, resume, or nothing to do
 
 `issue_repo` is the target `github_slug`, unless the input names an issue in another
-repo (`<owner>/<repo>#<n>` or its URL); then it is that slug. Every `gh issue` command
-for the work item passes `--repo <issue_repo>`. When it differs from the target, print:
-`Work item <issue_repo>#<n>, change in <slug>.`
+repo (`<owner>/<repo>#<n>` or its URL), or the resumed PR's closing reference points at
+one (`gh pr view <pr> --json closingIssuesReferences` carries the repo); then it is that
+slug. Every `gh issue` command for the work item passes `--repo <issue_repo>`. When it
+differs from the target, print: `Work item <issue_repo>#<n>, change in <slug>.`
 
 **The input is a pull request** (or the issue already has one open PR, read from
-`gh issue view <n> --json closedByPullRequestsReferences` and, as a fallback,
-`gh pr list --search "<n> in:body" --state open`): resume it. Several open PRs: ask
-which one. Take the branch from the PR and the issue `<n>` from the PR's closing
-references. Then find the worktree for the branch, in this order:
+`gh issue view <n> --repo <issue_repo> --json closedByPullRequestsReferences` and, as a
+fallback, `gh pr list --search "<n> in:body" --state open`): resume it. Several open PRs: ask
+which one. Take the branch from the PR, and the issue `<n>` and `issue_repo` from the
+PR's closing reference. Then find the worktree for the branch, in this order:
 
 1. `git -C <repo_path> worktree prune`, then `git -C <repo_path> fetch origin <branch>`.
 2. Look for a worktree that has `<branch>` checked out
@@ -240,7 +242,7 @@ on the default branch gets the same report plus "needs a hand close".
   an imperative title of at most 72 characters, and create the issue:
 
   ```bash
-  gh issue create --repo <slug> --title "<title>" --body "<text>" --assignee @me <labels>
+  gh issue create --repo <issue_repo> --title "<title>" --body "<text>" --assignee @me <labels>
   ```
 
   Pass only labels that `gh label list` shows: `bug` or `enhancement` by the kind of
@@ -340,7 +342,8 @@ Triage every finding yourself, without asking:
    a moved default branch is a stop gate.
 6. Open the PR against `<default_branch>`. Fill the repo's PR template when it has
    one; else write What / Why / Changes / Testing. The body carries `Closes #<n>` as
-   bare prose on its own line, and any rejected review finding with its reason.
+   bare prose on its own line (`Closes <issue_repo>#<n>`, or `Part of`, when
+   `issue_repo` is not the target), and any rejected review finding with its reason.
 
 Print one block: repo, issue, branch, PR URL, a one-sentence summary. This is the only
 report before the end.
@@ -378,7 +381,8 @@ Propose at most three, evidenced ones first. Proposing none is the normal outcom
 what the history keeps. Re-read the final diff, fetch the live body to a file, and stop
 if the fetch fails or the file is empty (an empty `--body-file` clears the body). Edit
 the file: correct what is no longer true, and lead with `**What this does:**` and one
-or two plain sentences. Confirm `Closes #<n>` is still there, then
+or two plain sentences. Confirm `Closes #<n>` is still there (`Closes <issue_repo>#<n>`,
+or `Part of`, when `issue_repo` is not the target; never strip the prefix), then
 `gh pr edit <pr> --body-file <file>`.
 
 **Recap.** The person may have walked away hours ago. Print four lines for someone who

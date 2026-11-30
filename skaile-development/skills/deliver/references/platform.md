@@ -1,6 +1,7 @@
 # Deliver: platform profile (`skaile-ai/platform`)
 
-Facts that apply only when the target repo is platform. `SKILL.md` stays repo-agnostic
+Facts that apply when the target repo is platform, and the work-item facts when
+`issue_repo` is platform (the section on a workspaces PR). `SKILL.md` stays repo-agnostic
 and points here. Every item below already cost a real run. When this file and the
 platform repo's own `AGENTS.md` disagree, the repo wins: fix this file.
 
