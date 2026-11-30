@@ -16,8 +16,9 @@ description: >-
   which start from finished work on a branch and never merge. Do not use for questions,
   diagnosis or code explanation, for reviewing someone else's existing code, for plans or
   design proposals, for filing an issue when implementation is explicitly deferred, for
-  throwaway local experiments, or for work spanning several repositories.
-version: 2.1.0
+  throwaway local experiments, or for a change spanning several repositories (a change in
+  one repo whose tracking issue lives in another is fine).
+version: 2.2.0
 metadata:
   tags:
   - "deliver"
@@ -116,15 +117,18 @@ Each rule is stated once, here or in the step it belongs to.
 - **Decide from evidence, do not ask.** Repo, wording, branch name, size, which
   findings to apply: decide, print one short progress line, continue. Ask only at a
   stop gate (listed at the end).
-- **Tracking is GitHub Issues** on the target repo. The work item's identity is the
-  issue number.
+- **Tracking is GitHub Issues.** The work item's identity is the issue number, in
+  `issue_repo`: the target `github_slug`, unless step 3 finds the work item in another
+  repo.
 - **The repo is the authority.** Slug, default branch, formatter, lint and test
   commands, changeset rule, PR template and commit convention come from the target
   repo's `CLAUDE.md` / `AGENTS.md`, `package.json` and `.github/`. Never carry one
   repo's toolchain to another. A `CLAUDE.md` in a parent directory is not a source.
 - **Read `references/<repo>.md`** beside this skill when it exists (today:
   `references/platform.md`) and follow it. Repo-specific facts live there, not in this
-  file.
+  file. When `issue_repo` is another repo, read its reference too, but only for what it
+  says about the work item (its issues, labels, closing); the toolchain still comes
+  from the target.
 - **Scope is this change.** Fix what the change caused or exposed. Report unrelated,
   pre-existing or architectural problems; do not fix them.
 - **Git safety.**
@@ -140,7 +144,10 @@ Each rule is stated once, here or in the step it belongs to.
 - **Closing keywords.** `Closes #<n>` appears in the PR body and in the squash body,
   for the issue this run delivers, and nowhere else. GitHub ignores negation, so
   `not Closes #5` closes #5. Every other issue gets `Part of #<n>` or a bare `#<n>`.
-  Branch commits carry `(#<n>)` in the title and no keyword.
+  Branch commits carry `(#<n>)` in the title and no keyword. When `issue_repo`
+  is not the target repo, write `Closes <issue_repo>#<n>`, or `Part of <issue_repo>#<n>`
+  when that issue still needs more work (such as a pin bump). It closes only if the
+  person who merges has write access on `issue_repo`.
 - **Merge only by squash**, and only after the person chose it. Never force past branch
   protection.
 
@@ -192,11 +199,17 @@ person commits them or passes them in `allowed_dirty`. The worktree branches off
 
 ## 3. Issue, resume, or nothing to do
 
+`issue_repo` is the target `github_slug`, unless the input names an issue in another
+repo (`<owner>/<repo>#<n>` or its URL), or the resumed PR's closing reference points at
+one (`gh pr view <pr> --json closingIssuesReferences` carries the repo); then it is that
+slug. Every `gh issue` command for the work item passes `--repo <issue_repo>`. When it
+differs from the target, print: `Work item <issue_repo>#<n>, change in <slug>.`
+
 **The input is a pull request** (or the issue already has one open PR, read from
-`gh issue view <n> --json closedByPullRequestsReferences` and, as a fallback,
-`gh pr list --search "<n> in:body" --state open`): resume it. Several open PRs: ask
-which one. Take the branch from the PR and the issue `<n>` from the PR's closing
-references. Then find the worktree for the branch, in this order:
+`gh issue view <n> --repo <issue_repo> --json closedByPullRequestsReferences` and, as a
+fallback, `gh pr list --search "<n> in:body" --state open`): resume it. Several open PRs: ask
+which one. Take the branch from the PR, and the issue `<n>` and `issue_repo` from the
+PR's closing reference. Then find the worktree for the branch, in this order:
 
 1. `git -C <repo_path> worktree prune`, then `git -C <repo_path> fetch origin <branch>`.
 2. Look for a worktree that has `<branch>` checked out
@@ -229,7 +242,7 @@ on the default branch gets the same report plus "needs a hand close".
   an imperative title of at most 72 characters, and create the issue:
 
   ```bash
-  gh issue create --repo <slug> --title "<title>" --body "<text>" --assignee @me <labels>
+  gh issue create --repo <issue_repo> --title "<title>" --body "<text>" --assignee @me <labels>
   ```
 
   Pass only labels that `gh label list` shows: `bug` or `enhancement` by the kind of
@@ -329,7 +342,8 @@ Triage every finding yourself, without asking:
    a moved default branch is a stop gate.
 6. Open the PR against `<default_branch>`. Fill the repo's PR template when it has
    one; else write What / Why / Changes / Testing. The body carries `Closes #<n>` as
-   bare prose on its own line, and any rejected review finding with its reason.
+   bare prose on its own line (`Closes <issue_repo>#<n>`, or `Part of`, when
+   `issue_repo` is not the target), and any rejected review finding with its reason.
 
 Print one block: repo, issue, branch, PR URL, a one-sentence summary. This is the only
 report before the end.
@@ -367,7 +381,8 @@ Propose at most three, evidenced ones first. Proposing none is the normal outcom
 what the history keeps. Re-read the final diff, fetch the live body to a file, and stop
 if the fetch fails or the file is empty (an empty `--body-file` clears the body). Edit
 the file: correct what is no longer true, and lead with `**What this does:**` and one
-or two plain sentences. Confirm `Closes #<n>` is still there, then
+or two plain sentences. Confirm `Closes #<n>` is still there (`Closes <issue_repo>#<n>`,
+or `Part of`, when `issue_repo` is not the target; never strip the prefix), then
 `gh pr edit <pr> --body-file <file>`.
 
 **Recap.** The person may have walked away hours ago. Print four lines for someone who
@@ -414,9 +429,12 @@ step 10 proposed any:
    Closes #<n>"
    ```
 
-4. Read `gh issue view <n> --json state`. If it is still open after 10 seconds, close
-   it by hand with a comment that names the PR and the squash commit. The PR body's
-   keyword alone has left issues open after a squash-merge with a custom body.
+   When `issue_repo` is not the target repo, the body says `Closes <issue_repo>#<n>`
+   (or `Part of`, as the PR body does).
+4. Read `gh issue view <n> --repo <issue_repo> --json state`. If it is still open after
+   10 seconds and the keyword was `Closes`, close it by hand with a comment that names
+   the PR and the squash commit. The PR body's keyword alone has left issues open after
+   a squash-merge with a custom body.
 
 **Clean up** (after a merge, or for "clean up only"):
 

@@ -1,6 +1,7 @@
 # Deliver: platform profile (`skaile-ai/platform`)
 
-Facts that apply only when the target repo is platform. `SKILL.md` stays repo-agnostic
+Facts that apply when the target repo is platform, and the work-item facts when
+`issue_repo` is platform (the section on a workspaces PR). `SKILL.md` stays repo-agnostic
 and points here. Every item below already cost a real run. When this file and the
 platform repo's own `AGENTS.md` disagree, the repo wins: fix this file.
 
@@ -131,6 +132,15 @@ ports and process names, so isolate each boot:
 The PR template starts with an `Owner:` line and has a `Verified` section that wants
 proof of a run: the test output, the `API is running` line for a backend change, a
 screenshot for a UI change.
+
+## A workspaces PR for a platform issue (step 8, step 12)
+
+The `Closing keywords` rule in `SKILL.md` covers this case. A platform issue that only
+tracks a workspaces change (its text says it closes when the workspaces PR merges)
+gets `Closes skaile-ai/platform#<n>` in the workspaces PR body and in the squash body:
+nothing else closes it, and a dependent issue stays blocked until it closes. An issue
+that also needs the pin bump stays open: write `Part of skaile-ai/platform#<n>` there.
+After the merge, check it with `gh issue view <n> --repo skaile-ai/platform --json state`.
 
 ## Known flaky CI signatures (step 9)
 
