@@ -116,15 +116,18 @@ Each rule is stated once, here or in the step it belongs to.
 - **Decide from evidence, do not ask.** Repo, wording, branch name, size, which
   findings to apply: decide, print one short progress line, continue. Ask only at a
   stop gate (listed at the end).
-- **Tracking is GitHub Issues** on the target repo. The work item's identity is the
-  issue number.
+- **Tracking is GitHub Issues.** The work item's identity is the issue number, in
+  `issue_repo`: the target `github_slug`, unless the person named an issue in another
+  repo (step 3).
 - **The repo is the authority.** Slug, default branch, formatter, lint and test
   commands, changeset rule, PR template and commit convention come from the target
   repo's `CLAUDE.md` / `AGENTS.md`, `package.json` and `.github/`. Never carry one
   repo's toolchain to another. A `CLAUDE.md` in a parent directory is not a source.
 - **Read `references/<repo>.md`** beside this skill when it exists (today:
   `references/platform.md`) and follow it. Repo-specific facts live there, not in this
-  file.
+  file. When `issue_repo` is another repo, read its reference too, but only for what it
+  says about the work item (its issues, labels, closing); the toolchain still comes
+  from the target.
 - **Scope is this change.** Fix what the change caused or exposed. Report unrelated,
   pre-existing or architectural problems; do not fix them.
 - **Git safety.**
@@ -140,10 +143,10 @@ Each rule is stated once, here or in the step it belongs to.
 - **Closing keywords.** `Closes #<n>` appears in the PR body and in the squash body,
   for the issue this run delivers, and nowhere else. GitHub ignores negation, so
   `not Closes #5` closes #5. Every other issue gets `Part of #<n>` or a bare `#<n>`.
-  Branch commits carry `(#<n>)` in the title and no keyword. When the work item lives
-  in another repo, write `Closes <owner>/<repo>#<n>`, or `Part of <owner>/<repo>#<n>`
+  Branch commits carry `(#<n>)` in the title and no keyword. When `issue_repo`
+  is not the target repo, write `Closes <issue_repo>#<n>`, or `Part of <issue_repo>#<n>`
   when that issue still needs more work (such as a pin bump). It closes only if the
-  person who merges has write access on that repo.
+  person who merges has write access on `issue_repo`.
 - **Merge only by squash**, and only after the person chose it. Never force past branch
   protection.
 
@@ -194,6 +197,11 @@ person commits them or passes them in `allowed_dirty`. The worktree branches off
 `origin/<default_branch>`, so a covered dirty checkout never reaches the change.
 
 ## 3. Issue, resume, or nothing to do
+
+`issue_repo` is the target `github_slug`, unless the input names an issue in another
+repo (`<owner>/<repo>#<n>` or its URL); then it is that slug. Every `gh issue` command
+for the work item passes `--repo <issue_repo>`. When it differs from the target, print:
+`Work item <issue_repo>#<n>, change in <slug>.`
 
 **The input is a pull request** (or the issue already has one open PR, read from
 `gh issue view <n> --json closedByPullRequestsReferences` and, as a fallback,
@@ -417,12 +425,11 @@ step 10 proposed any:
    Closes #<n>"
    ```
 
-   For a work item in another repo, the body says `Closes <owner>/<repo>#<n>` (or
-   `Part of`, as the PR body does).
-4. Read `gh issue view <n> --repo <issue repo> --json state` (the work item's own
-   repo). If it is still open after 10 seconds and the keyword was `Closes`, close it
-   by hand with a comment that names the PR and the squash commit. The PR body's
-   keyword alone has left issues open after a squash-merge with a custom body.
+   When `issue_repo` is not the target repo, the body says `Closes <issue_repo>#<n>`
+   (or `Part of`, as the PR body does).
+4. Read `gh issue view <n> --repo <issue_repo> --json state`. If it is still open after
+   10 seconds and the keyword was `Closes`, close it by hand with a comment that names
+   the PR and the squash commit. The PR body's keyword alone has left issues open after a squash-merge with a custom body.
 
 **Clean up** (after a merge, or for "clean up only"):
 
