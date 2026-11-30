@@ -118,8 +118,8 @@ Each rule is stated once, here or in the step it belongs to.
   findings to apply: decide, print one short progress line, continue. Ask only at a
   stop gate (listed at the end).
 - **Tracking is GitHub Issues.** The work item's identity is the issue number, in
-  `issue_repo`: the target `github_slug`, unless the person named an issue in another
-  repo (step 3).
+  `issue_repo`: the target `github_slug`, unless step 3 finds the work item in another
+  repo.
 - **The repo is the authority.** Slug, default branch, formatter, lint and test
   commands, changeset rule, PR template and commit convention come from the target
   repo's `CLAUDE.md` / `AGENTS.md`, `package.json` and `.github/`. Never carry one
