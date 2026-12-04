@@ -19,9 +19,10 @@ env:
   # Unset on purpose: DOCX_MCP_MAX_OPEN_HANDLES (default 32; past it document.open
   # fails HANDLE_LIMIT_REACHED, and document.list_handles finds handles to save or
   # close) and DOCX_MCP_HANDLE_IDLE_MINUTES (default 30, 0 = off; the next open
-  # releases handles unused that long, never one with unsaved changes). document.save keeps the last 3 backups per file in
-  # .docx-backups/ at the root of DOCX_MCP_ROOT, not next to the saved file, so they
-  # show up as workspace-root clutter in a synced workspace.
+  # releases handles unused that long, never one with unsaved changes).
+  # document.save keeps the last 3 backups per file in .docx-backups/ at the root of
+  # DOCX_MCP_ROOT, not next to the saved file, so they show up as workspace-root
+  # clutter in a synced workspace.
   DOCX_MCP_ROOT: /skaile/workspace
   DOCX_MCP_SOFFICE_PATH: ${recipe:word:bin}/soffice
   JAVA_HOME: ${recipe:word}
