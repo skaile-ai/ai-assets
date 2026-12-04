@@ -1,7 +1,7 @@
 ---
 name: word
-description: "A stateful Word (.docx) engine for source-free document creation, Template composition, and editing a real document in place instead of regenerating it. Its 39 tools expose a neutral blank-package baseline; identity-bound Blocks across body, headers, footers and text boxes; Named styles and resolved style audits; scoped text, paragraph and table composition; live PDF previews; core properties and Word fields; PNG/JPEG replacement and insertion; and complete Revision/Comment collaboration, including a one-call before/after review of a marked-up document. document.save backs up, verifies the OOXML Part inventory and content, and atomically replaces the target. Use it when creating a new document or preserving a Template, numbering, review markup, media and package fidelity."
-version: 0.9.1 # mcp-catalog-version
+description: "A stateful Word (.docx) engine for source-free document creation, Template composition, and editing a real document in place instead of regenerating it. Its 40 tools expose a neutral blank-package baseline; identity-bound Blocks across body, headers, footers and text boxes; Named styles and resolved style audits; scoped text, paragraph and table composition; live PDF previews; core properties and Word fields; PNG/JPEG replacement and insertion; and complete Revision/Comment collaboration, including a one-call before/after review of a marked-up document. document.save backs up, verifies the OOXML Part inventory and content, and atomically replaces the target. Use it when creating a new document or preserving a Template, numbering, review markup, media and package fidelity."
+version: 0.10.0 # mcp-catalog-version
 transport: stdio
 # Start the JVM on the first tool call, not at session start.
 lazy: true
@@ -16,8 +16,10 @@ env:
   # startup and refuses to start unbound (ADR-0006, ADR-0002 in skaile-ai/word-mcp).
   # Unlike the excel-mcp sibling this is a real per-session path, not `/` — word-mcp's
   # own design explicitly rejects an "effectively open" default root.
-  # Unset on purpose: DOCX_MCP_MAX_OPEN_HANDLES (default 8; past it document.open
-  # fails HANDLE_LIMIT_REACHED). document.save keeps the last 3 backups per file in
+  # Unset on purpose: DOCX_MCP_MAX_OPEN_HANDLES (default 32; past it document.open
+  # fails HANDLE_LIMIT_REACHED, and document.list_handles finds handles to save or
+  # close) and DOCX_MCP_HANDLE_IDLE_MINUTES (default 30, 0 = off; the next open
+  # releases handles unused that long, never one with unsaved changes). document.save keeps the last 3 backups per file in
   # .docx-backups/ at the root of DOCX_MCP_ROOT, not next to the saved file, so they
   # show up as workspace-root clutter in a synced workspace.
   DOCX_MCP_ROOT: /skaile/workspace
@@ -49,10 +51,10 @@ turn.
 
 ## Capabilities
 
-39 tools over stdio, grouped by area as in the server's instructions:
+40 tools over stdio, grouped by area as in the server's instructions:
 
 <!-- mcp-catalog-tools -->
-- **Documents (9)** — `document.open`, `document.create_from`, `document.create_blank`, `document.save`, `document.close`, `document.render`, `document.get_properties`, `document.set_properties`, `document.mark_fields_dirty`
+- **Documents (10)** — `document.open`, `document.create_from`, `document.create_blank`, `document.save`, `document.close`, `document.list_handles`, `document.render`, `document.get_properties`, `document.set_properties`, `document.mark_fields_dirty`
 - **Structure (4)** — `outline.get`, `block.insert`, `block.set_format`, `block.delete`
 - **Text (3)** — `text.find`, `text.replace`, `text.set_direct_format`
 - **Named styles (3)** — `style.list`, `style.get`, `style.apply`
