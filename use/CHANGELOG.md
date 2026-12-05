@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- `dynamic-decks` 0.2.1: routes to the installed `@skaile/dynamic-decks` runtime (fluid-aspect HTML decks from a YAML deck and a template set, re-flowing from portrait phone to 16:9, with animated arrows), the way `decks` routes to `@skaile/decks`. Verifies the runtime version and reports a missing runtime instead of installing one; the engine, template sets and artwork stay with the runtime.
+- `use.preset.yaml` 1.1.0: lists `dynamic-decks`.
 - `word-document` 0.1.0: generic skill for creating or editing an organization's Word documents with the Word MCP. Finds the org's own template with `template.find` (`document.create_from`), falls back to `document.create_blank`, edits with `document.open`, composes with Named styles, saves under `DOCX_MCP_ROOT` and renders PDF on request. Derived from `word-template` with every client-specific item removed (skaile-ai/platform#6433).
 
 ### Changed
