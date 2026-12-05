@@ -4,7 +4,7 @@ description: 'Integration skills for external services and APIs — each skill w
 type: domain
 building_blocks:
   contracts: 'Integration skill conventions: output format (always JSON-compatible), error handling protocol, authentication patterns, and when to use CLI vs API variant.'
-  skills: 'Service and tool-backed workflows: exa (AI search), perplexity (research via OpenRouter), searxng (local privacy search), context7-api (library docs), anydoc and docling (document extraction), word-document (generic organization Word documents) and word-template (a client-specific house-template example), elevenlabs (TTS), use-ideogram-image (image generation via REST), outline (wiki), decks (Skaile presentations), revealjs and slidev (other presentation workflows).'
+  skills: 'Service and tool-backed workflows: exa (AI search), perplexity (research via OpenRouter), searxng (local privacy search), context7-api (library docs), anydoc and docling (document extraction), word-document (generic organization Word documents) and word-template (a client-specific house-template example), elevenlabs (TTS), use-ideogram-image (image generation via REST), outline (wiki), decks (Skaile presentations), dynamic-decks (fluid-aspect Skaile HTML decks), revealjs and slidev (other presentation workflows).'
   agents: 'TBD'
   prompts: 'TBD'
   tools: 'TBD'
@@ -39,6 +39,7 @@ This separation means service-specific knowledge (API quirks, rate limits, auth 
 | `use-outline`      | Outline                     | Wiki management via REST API                              |
 | `use-outline-cli`  | Outline                     | Wiki management via CLI                                   |
 | `decks`            | @skaile/decks               | Skaile presentations and customized batches with a pinned runtime |
+| `dynamic-decks`    | @skaile/dynamic-decks       | Fluid-aspect HTML decks (phone to 16:9) with a pinned runtime |
 | `use-slidev`       | Slidev (sli.dev)            | Build slide decks in Skaile brand design                  |
 | `use-skills-sh`    | skills.sh                   | Discover and install agent skills from the open ecosystem |
 | `word-document`    | Word MCP                    | Create or edit org Word documents from the org's own template |
