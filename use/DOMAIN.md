@@ -38,7 +38,7 @@ This separation means service-specific knowledge (API quirks, rate limits, auth 
 | `use-ideogram-image` | Ideogram                  | Image generation/editing via REST API (central org key)   |
 | `use-outline`      | Outline                     | Wiki management via REST API                              |
 | `use-outline-cli`  | Outline                     | Wiki management via CLI                                   |
-| `decks`            | @skaile/decks               | Skaile presentations and customized batches with a pinned runtime |
+| `decks`            | @skaile/decks               | Skaile presentations (HTML, PDF, PPTX); the renderer ships inside the skill (`bin/decks.js`) |
 | `use-slidev`       | Slidev (sli.dev)            | Build slide decks in Skaile brand design                  |
 | `use-skills-sh`    | skills.sh                   | Discover and install agent skills from the open ecosystem |
 | `word-document`    | Word MCP                    | Create or edit org Word documents from the org's own template |

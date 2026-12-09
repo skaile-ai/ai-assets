@@ -1,0 +1,20 @@
+{
+  "name": "@skaile/decks",
+  "version": "0.3.0",
+  "private": true,
+  "description": "The decks skill with its renderer bundled (bin/decks.js). Built by scripts/skill-bundle.ts in skaile-ai/decks; do not edit.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "config": {
+    "chromiumBuild": "152.0.7977.64",
+    "chromiumSha256": {
+      "linux": "b0589461e418bef4ddbc80d8078acc7d475204fef33f406f7c0334cb44a87bad",
+      "mac": "920122b4a90a9dba72b202fa69fcb2cd6e6f44257a30d5646d39402a19c4ff0c",
+      "mac_arm": "aa4665f573b4c3016bc7b820f638715afb74c6a023723a9fed19aa8f4fcf316d",
+      "win64": "ca42e0105bf02c51e3186adee5314ee753c34bc120a20ecbb5d0101631a07ac7"
+    }
+  }
+}

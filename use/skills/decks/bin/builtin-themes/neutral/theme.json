@@ -1,0 +1,88 @@
+{
+  "schema": "decks.theme/1",
+  "name": "neutral",
+  "version": 1,
+  "palette": {
+    "bg": "#FFFFFF",
+    "fg": "#111111",
+    "muted": "#888888",
+    "brand": "#0066FF",
+    "brand-fg": "#FFFFFF",
+    "surface": "#F5F5F5",
+    "border": "#DDDDDD",
+    "ok": "#16A34A",
+    "warn": "#D97706",
+    "bad": "#B3261E",
+    "neutral": "#888888",
+    "accent": [
+      "#3385ff",
+      "#66a3ff",
+      "#99c2ff",
+      "#cce0ff"
+    ],
+    "chart": [
+      "#2a78d6",
+      "#eb6834",
+      "#1baf7a",
+      "#eda100"
+    ]
+  },
+  "space": {
+    "xs": 8,
+    "s": 12,
+    "m": 16,
+    "l": 24,
+    "xl": 32,
+    "xxl": 48
+  },
+  "type": {
+    "eyebrow": 16,
+    "message": 36,
+    "source": 16,
+    "body": 24,
+    "dek": 18,
+    "h3": 18,
+    "metric": 48,
+    "metric-label": 18,
+    "display": 80
+  },
+  "weights": {
+    "body": 400,
+    "heading": 700
+  },
+  "fonts": [
+    {
+      "family": "Plus Jakarta Sans",
+      "weight": 400,
+      "role": "body",
+      "file": "fonts/PlusJakartaSans-400.woff2",
+      "fallback": "sans-serif"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "weight": 700,
+      "role": "heading",
+      "file": "fonts/PlusJakartaSans-700.woff2",
+      "fallback": "sans-serif"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "weight": 700,
+      "role": "numeric",
+      "file": "fonts/PlusJakartaSans-700.woff2",
+      "fallback": "sans-serif"
+    }
+  ],
+  "radii": {},
+  "shadows": {},
+  "fixed": {
+    "colors": {},
+    "fonts": {}
+  },
+  "chrome": {
+    "logo": "none",
+    "logoWidth": 20,
+    "slideNumber": "none"
+  },
+  "variants": []
+}
