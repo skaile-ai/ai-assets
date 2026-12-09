@@ -1,0 +1,130 @@
+{
+  "schema": "decks.theme/1",
+  "name": "skaile",
+  "version": 1,
+  "palette": {
+    "bg": "#FAFAF9",
+    "fg": "#1C1917",
+    "muted": "#78716C",
+    "brand": "#7300FF",
+    "brand-fg": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "border": "#E7E5E4",
+    "ok": "#059669",
+    "warn": "#D97706",
+    "bad": "#e34948",
+    "neutral": "#78716C",
+    "accent": [
+      "#8e32fe",
+      "#a964fd",
+      "#c496fb",
+      "#dfc8fa"
+    ],
+    "chart": [
+      "#7300FF",
+      "#2a78d6",
+      "#eb6834",
+      "#1baf7a",
+      "#eda100",
+      "#e87ba4",
+      "#008300",
+      "#e34948"
+    ]
+  },
+  "space": {
+    "xs": 8,
+    "s": 12,
+    "m": 16,
+    "l": 24,
+    "xl": 32,
+    "xxl": 48
+  },
+  "type": {
+    "eyebrow": 16,
+    "message": 36,
+    "source": 16,
+    "body": 24,
+    "dek": 18,
+    "h3": 18,
+    "metric": 48,
+    "metric-label": 18,
+    "display": 80
+  },
+  "weights": {
+    "body": 400,
+    "heading": 700
+  },
+  "fonts": [
+    {
+      "family": "Plus Jakarta Sans",
+      "weight": 400,
+      "role": "body",
+      "file": "fonts/PlusJakartaSans-400.woff2",
+      "fallback": "sans-serif"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "weight": 700,
+      "role": "heading",
+      "file": "fonts/PlusJakartaSans-700.woff2",
+      "fallback": "sans-serif"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "weight": 700,
+      "role": "numeric",
+      "file": "fonts/PlusJakartaSans-700.woff2",
+      "fallback": "sans-serif"
+    }
+  ],
+  "radii": {
+    "card": "8px"
+  },
+  "shadows": {
+    "card": "0 4px 12px rgba(0, 0, 0, 0.16)"
+  },
+  "fixed": {
+    "colors": {},
+    "fonts": {}
+  },
+  "chrome": {
+    "logo": "top-left",
+    "logoWidth": 96,
+    "slideNumber": "top-right"
+  },
+  "variants": [
+    {
+      "name": "dark",
+      "palette": {
+        "bg": "#13151A",
+        "fg": "#F4F4F5",
+        "muted": "#A1A1AA",
+        "brand": "#9B40FF",
+        "brand-fg": "#FFFFFF",
+        "surface": "#1A1C22",
+        "border": "#2E303A",
+        "ok": "#10B981",
+        "warn": "#F59E0B",
+        "bad": "#e66767",
+        "neutral": "#A1A1AA",
+        "accent": [
+          "#8037d1",
+          "#652fa3",
+          "#492676",
+          "#2e1e48"
+        ],
+        "chart": [
+          "#9B40FF",
+          "#3987e5",
+          "#d95926",
+          "#199e70",
+          "#c98500",
+          "#d55181",
+          "#008300",
+          "#e66767"
+        ]
+      }
+    }
+  ],
+  "logo": "logo.svg"
+}

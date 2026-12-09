@@ -1,0 +1,88 @@
+{
+  "schema": "decks.theme/1",
+  "name": "consulting-report",
+  "version": 1,
+  "palette": {
+    "bg": "#fcfbf8",
+    "fg": "#202835",
+    "muted": "#596572",
+    "brand": "#315d63",
+    "brand-fg": "#fcfbf8",
+    "surface": "#edf2ef",
+    "border": "#c9d2cc",
+    "ok": "#16A34A",
+    "warn": "#D97706",
+    "bad": "#B3261E",
+    "neutral": "#596572",
+    "accent": [
+      "#5a7d81",
+      "#829c9f",
+      "#abbcbc",
+      "#d3dbda"
+    ],
+    "chart": [
+      "#315d63",
+      "#8ba3a2",
+      "#2a78d6",
+      "#eb6834"
+    ]
+  },
+  "space": {
+    "xs": 8,
+    "s": 12,
+    "m": 16,
+    "l": 24,
+    "xl": 32,
+    "xxl": 48
+  },
+  "type": {
+    "eyebrow": 16,
+    "message": 36,
+    "source": 16,
+    "body": 24,
+    "dek": 18,
+    "h3": 18,
+    "metric": 48,
+    "metric-label": 18,
+    "display": 80
+  },
+  "weights": {
+    "body": 400,
+    "heading": 700
+  },
+  "fonts": [
+    {
+      "family": "Inter",
+      "weight": 400,
+      "role": "body",
+      "file": "fonts/Inter-400.woff2",
+      "fallback": "sans-serif"
+    },
+    {
+      "family": "Inter",
+      "weight": 700,
+      "role": "heading",
+      "file": "fonts/Inter-700.woff2",
+      "fallback": "sans-serif"
+    },
+    {
+      "family": "JetBrains Mono",
+      "weight": 700,
+      "role": "numeric",
+      "file": "fonts/JetBrainsMono-700.woff2",
+      "fallback": "monospace"
+    }
+  ],
+  "radii": {},
+  "shadows": {},
+  "fixed": {
+    "colors": {},
+    "fonts": {}
+  },
+  "chrome": {
+    "logo": "none",
+    "logoWidth": 20,
+    "slideNumber": "bottom-left"
+  },
+  "variants": []
+}
