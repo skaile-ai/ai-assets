@@ -14,6 +14,9 @@ ROOT="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && git rev-parse --show
 source "$ROOT/scripts/lib/assert.sh"
 
 SKILL="$ROOT/use/skills/decks"
+# The stamp and version checks read JSON with node; without it they would compare "" with "".
+assert_true "node is available" bash -c "command -v node >/dev/null"
+command -v node >/dev/null || assert_done
 assert_true "use/skills/decks/bin/decks.js exists" test -f "$SKILL/bin/decks.js"
 [ -f "$SKILL/bin/decks.js" ] || assert_done
 
@@ -29,14 +32,27 @@ assert_eq "" "$srcdirs" "no src/ directory"
 pointers="$(grep -rl 'sourceMappingURL' "$SKILL" | sed "s#^$ROOT/##")"
 assert_eq "" "$pointers" "no sourceMappingURL anywhere"
 
-# Minified: no line-leading comments in any shipped JavaScript except the
-# vendored third-party skailify-core.js, which is copied as built upstream.
+# Minified, by two signals: no line-leading comment of any form (`//`, `/*`,
+# `/**`, `/*!`), and minified in shape. Readable source runs ~40 bytes a line;
+# a minified file is a few long lines (bin/decks.js: ~1,600 bytes a line, its
+# newlines all inside template strings), so a file over 3 lines must average
+# 200+ bytes a line. Absence of comments alone would pass a readable build.
 commented=""
+sparse=""
 while IFS= read -r f; do
-  case "$f" in */skailify-core.js) continue ;; esac
-  if grep -qE '^[[:space:]]*(//|/\*\*)' "$f"; then commented="$commented ${f#"$ROOT"/}"; fi
+  rel="${f#"$ROOT"/}"
+  if grep -qE '^[[:space:]]*(//|/\*)' "$f"; then commented="$commented $rel"; fi
+  lines="$(wc -l < "$f" | tr -d ' ')"
+  bytes="$(wc -c < "$f" | tr -d ' ')"
+  if [ "$lines" -gt 3 ] && [ $((bytes / lines)) -lt 200 ]; then sparse="$sparse $rel"; fi
 done < <(find "$SKILL" -name '*.js')
-assert_eq "" "$commented" "every shipped .js is minified (no source comments)"
+assert_eq "" "$commented" "no shipped .js has a source comment"
+assert_eq "" "$sparse" "every shipped .js is minified in shape (200+ bytes a line)"
+
+# What `node <skill>/bin/decks.js` relies on, which a partial copy can drop.
+assert_true "bin/decks.js is executable" test -x "$SKILL/bin/decks.js"
+assert_eq "#!/usr/bin/env node" "$(head -1 "$SKILL/bin/decks.js")" "bin/decks.js has the node shebang"
+assert_eq "module" "$(node -p "require('$SKILL/package.json').type")" "package.json marks the folder as ES modules"
 
 # The skill and the runtime describe one version, and the stamp names the
 # decks commit and the bundle digest, so a rebuild can be checked byte for byte.

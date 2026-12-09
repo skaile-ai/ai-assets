@@ -28,8 +28,9 @@ the content brief.
    <command>`. (Bun renders HTML from it too, but `check --render`, `--pdf`,
    `--pptx` and `decks build` need Node.)
 2. **A pinned renderer your environment provides**: `decks` on the `PATH`
-   (in a project that depends on `@skaile/decks`, `npx decks` runs its
-   installed copy).
+   (in a project that depends on `@skaile/decks`, its
+   `node_modules/.bin/decks`; never a bare `npx decks`, which installs an
+   unrelated npm package when there is no local copy).
 
 If neither is there, stop and report that the renderer is missing. Do not
 install a package with `npx`, `bunx` or a package manager to get one, and do
