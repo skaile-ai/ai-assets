@@ -16,5 +16,10 @@
       "mac_arm": "aa4665f573b4c3016bc7b820f638715afb74c6a023723a9fed19aa8f4fcf316d",
       "win64": "ca42e0105bf02c51e3186adee5314ee753c34bc120a20ecbb5d0101631a07ac7"
     }
+  },
+  "skaile": {
+    "sourceRepo": "skaile-ai/decks",
+    "sourceCommit": "40734dac3ad805ea8c1d3d35318ef8f7ad2ea1b4",
+    "bundleSha256": "e499c94bfd9a9150199f8b5ff8e523d9395cf3b1893c52659e15eb09463504cb"
   }
 }

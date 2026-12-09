@@ -1,8 +1,9 @@
 # Third-party notices
 
 `@skaile/decks` bundles the third-party components below. Each is licensed under
-its own terms, reproduced here. Runtime npm dependencies (`yaml`,
-`puppeteer-core`, …) are installed separately and carry their own licenses.
+its own terms, reproduced here. In this skill folder the npm dependencies (`yaml`,
+`puppeteer-core`, …) are inlined into `bin/decks.js`; their licenses are in
+`bin/NOTICES-npm.md`.
 
 ## Fonts (SIL Open Font License 1.1)
 
@@ -15,9 +16,9 @@ of these families declares a Reserved Font Name.
 
 | Family | Files | Copyright |
 |---|---|---|
-| Plus Jakarta Sans | `dist/model/builtin-themes/neutral/fonts/PlusJakartaSans-400.woff2`, `dist/model/builtin-themes/neutral/fonts/PlusJakartaSans-700.woff2`, `dist/model/builtin-themes/skaile/fonts/PlusJakartaSans-400.woff2`, `dist/model/builtin-themes/skaile/fonts/PlusJakartaSans-700.woff2`, `dist/model/builtin-themes/skaile-dark/fonts/PlusJakartaSans-700.woff2` | Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans) |
-| Inter | `dist/model/builtin-themes/skaile-dark/fonts/Inter-400.woff2`, `dist/model/builtin-themes/skaile-dark/fonts/Inter-700.woff2`, `dist/model/builtin-themes/consulting-report/fonts/Inter-400.woff2`, `dist/model/builtin-themes/consulting-report/fonts/Inter-700.woff2` | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) |
-| JetBrains Mono | `dist/model/builtin-themes/skaile-dark/fonts/JetBrainsMono-700.woff2`, `dist/model/builtin-themes/consulting-report/fonts/JetBrainsMono-700.woff2` | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) |
+| Plus Jakarta Sans | `bin/builtin-themes/neutral/fonts/PlusJakartaSans-400.woff2`, `bin/builtin-themes/neutral/fonts/PlusJakartaSans-700.woff2`, `bin/builtin-themes/skaile/fonts/PlusJakartaSans-400.woff2`, `bin/builtin-themes/skaile/fonts/PlusJakartaSans-700.woff2`, `bin/builtin-themes/skaile-dark/fonts/PlusJakartaSans-700.woff2` | Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans) |
+| Inter | `bin/builtin-themes/skaile-dark/fonts/Inter-400.woff2`, `bin/builtin-themes/skaile-dark/fonts/Inter-700.woff2`, `bin/builtin-themes/consulting-report/fonts/Inter-400.woff2`, `bin/builtin-themes/consulting-report/fonts/Inter-700.woff2` | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) |
+| JetBrains Mono | `bin/builtin-themes/skaile-dark/fonts/JetBrainsMono-700.woff2`, `bin/builtin-themes/consulting-report/fonts/JetBrainsMono-700.woff2` | Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) |
 
 ```
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -117,11 +118,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Icons from the `lucide-static` 1.66.0 npm package (https://lucide.dev),
 compiled into the `core@1` library's icon module,
-`dist/model/libraries/core/icons.js`. It is generated from the unmodified
+`dist/model/libraries/core/icons.js` in the npm package, which this skill
+folder inlines into `bin/decks.js`. It is generated from the unmodified
 SVGs, which stay in the source repository and are not packed:
 each SVG's licence comment and its `class`, `width` and `height` attributes
 are stripped, the markup is sanitized, and `class="d-icon" aria-hidden="true"`
-is added. The file keeps the licence line once, at its top.
+is added. The npm package's file keeps the licence line once, at its top;
+minifying drops it from `bin/decks.js`, so this notice carries it.
 
 ```
 ISC License
@@ -171,15 +174,16 @@ SOFTWARE.
 
 ## Skailify client (Apache License 2.0), with the app SDK and zod
 
-`dist/model/canvas/ui/skailify/skailify-core.js` is `dist/skailify.iife.js`
-from the `@skaile/skailify-core` 0.1.0 npm package, copied unmodified (its
+`bin/ui/skailify/skailify-core.js` is `dist/skailify.iife.js`
+from the `@skaile/skailify-core` 0.1.0 npm package, copied unmodified apart
+from its trailing source-map comment (no map ships; its
 sha256 is in `skailify-core.lock.json` beside it). The canvas serves it only
 under `decks canvas --skailify <app-id>`. It bundles the client, the app SDK of
 `@skaile/workspaces` and `zod`.
 
 `@skaile/skailify-core` and `@skaile/workspaces`: Copyright (c) Skaile,
 licensed under the Apache License, Version 2.0. The full licence text is in
-`dist/model/canvas/ui/skailify/skailify-core.LICENSE.txt`, and at
+`bin/ui/skailify/skailify-core.LICENSE.txt`, and at
 http://www.apache.org/licenses/LICENSE-2.0.
 
 `zod`:

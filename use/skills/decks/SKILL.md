@@ -27,9 +27,13 @@ the content brief.
    22.12+, giving its absolute path: `node <skill folder>/bin/decks.js
    <command>`. (Bun renders HTML from it too, but `check --render`, `--pdf`,
    `--pptx` and `decks build` need Node.)
-2. **A pinned renderer your environment provides**: `decks` on the `PATH`.
-3. **Otherwise**, `bunx @skaile/decks <command>`, as an installation
-   convenience.
+2. **A pinned renderer your environment provides**: `decks` on the `PATH`
+   (in a project that depends on `@skaile/decks`, `npx decks` runs its
+   installed copy).
+
+If neither is there, stop and report that the renderer is missing. Do not
+install a package with `npx`, `bunx` or a package manager to get one, and do
+not substitute another renderer.
 
 Never swap in another version for a deck that was approved with this one:
 `decks --version` prints it, and a built deck's `deck.lock.json` records it.
