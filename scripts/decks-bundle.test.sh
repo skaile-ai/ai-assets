@@ -32,7 +32,7 @@ assert_eq "" "$srcdirs" "no src/ directory"
 pointers="$(grep -rl 'sourceMappingURL' "$SKILL" | sed "s#^$ROOT/##")"
 assert_eq "" "$pointers" "no sourceMappingURL anywhere"
 
-# Minified, by two signals: no line-leading comment of any form (`//`, `/*`,
+# Every .js, .mjs and .cjs. Minified, by two signals: no line-leading comment of any form (`//`, `/*`,
 # `/**`, `/*!`), and minified in shape. Readable source runs ~40 bytes a line;
 # a minified file is a few long lines (bin/decks.js: ~1,600 bytes a line, its
 # newlines all inside template strings), so a file over 3 lines must average
@@ -45,9 +45,9 @@ while IFS= read -r f; do
   lines="$(wc -l < "$f" | tr -d ' ')"
   bytes="$(wc -c < "$f" | tr -d ' ')"
   if [ "$lines" -gt 3 ] && [ $((bytes / lines)) -lt 200 ]; then sparse="$sparse $rel"; fi
-done < <(find "$SKILL" -name '*.js')
-assert_eq "" "$commented" "no shipped .js has a source comment"
-assert_eq "" "$sparse" "every shipped .js is minified in shape (200+ bytes a line)"
+done < <(find "$SKILL" \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \))
+assert_eq "" "$commented" "no shipped .js/.mjs/.cjs has a source comment"
+assert_eq "" "$sparse" "every shipped .js/.mjs/.cjs is minified in shape (200+ bytes a line)"
 
 # What `node <skill>/bin/decks.js` relies on, which a partial copy can drop.
 assert_true "bin/decks.js is executable" test -x "$SKILL/bin/decks.js"

@@ -176,8 +176,8 @@ SOFTWARE.
 
 `bin/ui/skailify/skailify-core.js` is `dist/skailify.iife.js`
 from the `@skaile/skailify-core` 0.1.0 npm package, copied unmodified apart
-from its trailing source-map comment (no map ships; its
-sha256 is in `skailify-core.lock.json` beside it). The canvas serves it only
+from its trailing source-map comment (no map ships; the upstream file's
+sha256 is in the source repository's `skailify-core.lock.json`, left out here). The canvas serves it only
 under `decks canvas --skailify <app-id>`. It bundles the client, the app SDK of
 `@skaile/workspaces` and `zod`.
 

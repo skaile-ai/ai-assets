@@ -1,7 +1,0 @@
-{
-  "package": "@skaile/skailify-core",
-  "version": "0.1.0",
-  "integrity": "sha512-jqsXadOSkRVnlj6OqFY5Yts2oKAUKmu+h3th7ZGh7zGPbZolyQxhvkm0rZh828ZTB+1c9E5om/vbhwxOI04O2g==",
-  "file": "dist/skailify.iife.js",
-  "sha256": "72401cf99cbd93eaae5fb59620e377ff8eede2a4d73725fc3677f6c4fdcc8c70"
-}

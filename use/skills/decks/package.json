@@ -19,7 +19,8 @@
   },
   "skaile": {
     "sourceRepo": "skaile-ai/decks",
-    "sourceCommit": "8fd7e56e994472f152858674a1d36bd8de49c3a2",
+    "sourceCommit": "1b9eee63d0fedcee5edf8069911c1db248f3d640",
+    "bunVersion": "1.3.12",
     "bundleSha256": "e499c94bfd9a9150199f8b5ff8e523d9395cf3b1893c52659e15eb09463504cb"
   }
 }
