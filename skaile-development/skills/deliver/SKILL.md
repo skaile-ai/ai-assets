@@ -18,7 +18,7 @@ description: >-
   design proposals, for filing an issue when implementation is explicitly deferred, for
   throwaway local experiments, or for a change spanning several repositories (a change in
   one repo whose tracking issue lives in another is fine).
-version: 2.2.0
+version: 2.3.0
 metadata:
   tags:
   - "deliver"

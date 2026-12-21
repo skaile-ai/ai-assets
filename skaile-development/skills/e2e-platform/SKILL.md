@@ -15,7 +15,7 @@ description: 'Run, fix, or extend the Skaile platform e2e suite. Three modes: `r
   the user says "run e2e tests", "fix the failing e2e tests", "the e2e suite is red",
   "add e2e coverage for <feature>", "write e2e tests for my PR", or similar.'
 metadata:
-  version: '1.3.3'
+  version: '1.4.0'
   tags:
   - 'testing'
   - 'e2e'
@@ -122,7 +122,8 @@ READS
   ! platform/e2e/fixtures/{test-fixtures,handle-backend}.ts — auto-fixtures + startBackend/getTestHeaders
   git diff origin/<default_branch>...HEAD     — for `add` mode analysis (platform root; default branch is main)
   (add mode) frontend routes + tRPC routes   — to derive URL patterns + selectors
-  (fix mode) test-results/**/error-context.md — the failing run's assertion + stack
+  (run + fix modes) e2e/test-results/failure-packets/*.md — one failure packet per failing test,
+                                             written by `node scripts/e2e-failure-packet.mjs` (see STEP R2)
   (fix mode) the PR/commit that last changed the asserted behavior (git log -S / blame)
   (fix mode) source + live UI (chrome-devtools MCP) — to prove stale-vs-regression
   (fix mode) the CI evidence: the `skaile_platform_e2e` Jenkins test report or Teams summary — did CI run and fail the test
@@ -138,6 +139,8 @@ MUST   use org-scoped slug-based URLs (`/acme/projects/<slug>/main/...`)
 MUST   use `page.addInitScript` for impersonation (pxl-mock-user + optional pxl-mock-roles)
 MUST   (add mode) gate writing behind explicit user approval of the proposed plan
 MUST   (add mode) live-inspect UI via chrome-devtools MCP before committing selectors (when live_inspect=true)
+MUST   (run + fix modes) build the failure packets (STEP R2) and read the packet of a failing test BEFORE you classify it, edit a spec or name a cause
+MUST   (run + fix modes) state every root-cause claim together with the packet evidence that would prove it wrong (a step, a console or page error, a failed request, the ARIA snapshot). A claim that nothing in the packet could falsify is a guess: say so
 MUST   (fix mode) classify EVERY failure as stale-test or regression WITH EVIDENCE (the commit/PR that changed behavior, the source, and a live-UI inspection for selector drift) BEFORE editing any spec
 MUST   (fix mode) confirm the FEATURE still works before calling a test "stale" — a passing sibling test, the control actually performing its action, the API returning data when called correctly. Burden of proof is on "stale"; if unproven, treat as a suspected regression
 MUST   (fix mode) treat a failing test as a SUSPECTED regression until it is CONFIRMED: it failed on CI (CI stops at `--max-failures`; tests it did not run count as "skipped") and it fails against the frontend built the CI way (`SKAILE_E2E_FRONTEND_MODE=preview`), not only under the Vite dev server. Missing proof never makes a test stale and never licenses a spec edit
@@ -302,8 +305,22 @@ IF mode = run
     - `--max-failures=3` bails after 3 failures so a cascade-fail doesn't dump 30+ failures into the agent's context. Drop it when investigating broad regressions.
     - `| tail -60` is enough for the dot summary + a couple of failure traces. For triage, re-run the failing spec alone with `--reporter=list` and no tail to see full traces.
 
-  STEP R2: Classify failures (if any)
-    For each failed test, match against the failure-mode table in `platform/e2e/README.md`:
+  STEP R2: Build the failure packets, then classify failures (if any)
+    From the platform root, after the run:
+    ```bash
+    node scripts/e2e-failure-packet.mjs e2e/test-results
+    ```
+    It prints one path per failing test (`e2e/test-results/failure-packets/<test>.md`).
+    A packet holds the error, the errors of earlier attempts (different errors mean a
+    flake), the test steps up to the failure (from `trace.zip`), console errors, uncaught
+    page errors and failed requests (from `failure-evidence.json`), the ARIA snapshot, and
+    the screenshot and trace paths. Read the packet of each failing test before anything
+    else. For a CI failure, download the `e2e/test-results` artifact of the run (GitHub
+    `e2e.yml` dispatch) and pass its folder instead. If `scripts/e2e-failure-packet.mjs` does
+    not exist (a branch from before skaile-ai/platform#14520), read
+    `e2e/test-results/**/error-context.md` instead and say the packet was missing.
+
+    For each failed test, match the packet against the failure-mode table in `platform/e2e/README.md`:
 
     | Cause category | Auto-recover? | Action |
     |---|---|---|
@@ -326,9 +343,9 @@ IF mode = run
     - Wall time: <Xs>
 
     ### Failures (after auto-recovery)
-    | # | Spec | Test | Category | Suggested action |
-    | 1 | <spec.ts:line> | <test name> | UI/API drift | Run `e2e-platform mode=fix` to triage stale-vs-regression + repair |
-    | 2 | <spec.ts:line> | <test name> | Persistence race | Run `e2e-platform mode=fix` (or add a wait after the confirming event, before reload) |
+    | # | Spec | Test | Category | Evidence (packet) | Suggested action |
+    | 1 | <spec.ts:line> | <test name> | UI/API drift | ARIA snapshot has heading "Bar", not "Foo" | Run `e2e-platform mode=fix` to triage stale-vs-regression + repair |
+    | 2 | <spec.ts:line> | <test name> | Persistence race | `POST /trpc/x.update -> 500` before the reload | Run `e2e-platform mode=fix` (or add a wait after the confirming event, before reload) |
 
     ### Recoveries applied
     - Killed N stale `skaile serve` subprocesses
@@ -369,8 +386,9 @@ IF mode = fix
       frontend. A stale bundle fakes BOTH failures and passes — refuse to
       triage against it (re-run Step 0's stale-service guard if unsure).
     - Run the failing scope with `--retries=0 --workers=1` (the real failure
-      mode, not retry-masked). Read the exact error and the per-test
-      `test-results/**/error-context.md` (it carries the assertion + stack).
+      mode, not retry-masked). Build the failure packets (STEP R2) and read
+      the packet of each failing test: the error, the steps, the browser
+      evidence and the ARIA snapshot.
     - If a failure does NOT reproduce locally on fresh services, it is flaky /
       infra, not a spec bug — handle via `mode=run` recovery and do NOT rewrite
       a spec that actually passes (that would be making a test lie in reverse).
@@ -382,6 +400,11 @@ IF mode = fix
     |---|---|---|
     | STALE | The product changed on purpose; the test still asserts the old shape (moved selector, renamed label, changed route, new required input) | The PR/commit that changed it (`git log -S "<symbol>"`, blame), a design spec/CLAUDE.md note, the current source, and — for selector/UI drift — a live chrome-devtools MCP inspection |
     | REGRESSION | The product broke; the red test is correct and is doing its job | The feature genuinely fails for a real user — not merely that a selector moved |
+
+    Write the first root-cause claim for each failure before you gather more
+    evidence, with the packet item that would prove it wrong. An uncaught page
+    error or a failed request in the packet argues against STALE: a moved
+    selector does not throw in the app or fail a request.
 
     A failing test is a SUSPECTED regression until two proofs CONFIRM it.
     Without them the failure can be an artefact of the CI run or of your local
@@ -494,9 +517,13 @@ IF mode = fix
     ## E2E Fix — <timestamp>
 
     ### Triage
-    | # | Spec:line | Test | Verdict | Root cause (PR/commit) | Action |
-    | 1 | <spec.ts:line> | <name> | STALE | #<pr> relabelled X→Y | rewrote selector |
-    | 2 | <spec.ts:line> | <name> | REGRESSION | suspected #<pr> | REPORTED — needs product fix |
+    | # | Spec:line | Test | Verdict | Root cause (PR/commit) | Falsified by (packet) | Action |
+    | 1 | <spec.ts:line> | <name> | STALE | #<pr> relabelled X→Y | ARIA snapshot without "Y" | rewrote selector |
+    | 2 | <spec.ts:line> | <name> | REGRESSION | suspected #<pr> | no `x.update` 500 in failed requests | REPORTED — needs product fix |
+
+    ### Pilot measurement (skaile-ai/platform#9918)
+    | # | Fix attempts | First root-cause claim | Held? |
+    | 1 | <N> | <claim as first written in F2> | yes / no — <what proved it wrong> |
 
     ### Regressions found (NOT fixed here — left red on purpose)
     - <test> — <user-visible symptom> — suspected <commit/PR> — recommend <product fix>
