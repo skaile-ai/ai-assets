@@ -162,7 +162,7 @@ It is a flake only when both hold:
 
 Otherwise treat it as related and fix it.
 
-## A failing e2e test (steps 6 and 9)
+## A failing e2e test (steps 6, 8 and 9)
 
 Before you edit a spec or the product for a red Playwright test, build the failure
 packets from the platform root and read the packet of that test:
