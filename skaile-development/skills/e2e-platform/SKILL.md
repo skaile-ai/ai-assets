@@ -15,7 +15,7 @@ description: 'Run, fix, or extend the Skaile platform e2e suite. Three modes: `r
   the user says "run e2e tests", "fix the failing e2e tests", "the e2e suite is red",
   "add e2e coverage for <feature>", "write e2e tests for my PR", or similar.'
 metadata:
-  version: '1.4.0'
+  version: '1.4.1'
   tags:
   - 'testing'
   - 'e2e'
@@ -564,6 +564,10 @@ IF mode = fix
     ### Coverage / follow-ups
     - <deleted specs + the gap left>, <unrelated flakes left alone>, <skips + reason>
     ```
+
+    While skaile-ai/platform#9918 is open, copy the "Pilot measurement" table
+    into the fix PR body (also when no PR: comment it on skaile-ai/platform#9918),
+    so the pilot can be measured from GitHub; a table left only in chat is lost.
 
   EMIT   [e2e-platform] fix_complete stale=<N> regressions=<N> rewritten=<N> deleted=<N>
 
