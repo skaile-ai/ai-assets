@@ -331,9 +331,9 @@ IF mode = run
     before=$(date -u +%Y-%m-%dT%H:%M:%SZ) && gh workflow run e2e.yml -R skaile-ai/platform --ref <branch> &&
       for i in $(seq 1 20); do
         id=$(gh run list -R skaile-ai/platform --workflow e2e.yml --branch <branch> --event workflow_dispatch \
-          --created ">=$before" --json databaseId --jq '.[0].databaseId')
+          --created ">=$before" --json databaseId --jq '.[0].databaseId // empty')
         [ -n "$id" ] && echo "run-id=$id" && break; sleep 5
-      done
+      done; [ -n "$id" ] || { echo "no dispatched run found after 100 s" >&2; false; }
     gh run watch <run-id> -R skaile-ai/platform   # blocks until the run ends; the download fails before that
     gh run download <run-id> -R skaile-ai/platform -n playwright-report -D /tmp/e2e-<run-id>
     node scripts/e2e-failure-packet.mjs /tmp/e2e-<run-id>
