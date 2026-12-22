@@ -15,7 +15,7 @@ description: 'Run, fix, or extend the Skaile platform e2e suite. Three modes: `r
   the user says "run e2e tests", "fix the failing e2e tests", "the e2e suite is red",
   "add e2e coverage for <feature>", "write e2e tests for my PR", or similar.'
 metadata:
-  version: '1.3.3'
+  version: '1.4.0'
   tags:
   - 'testing'
   - 'e2e'
@@ -122,7 +122,9 @@ READS
   ! platform/e2e/fixtures/{test-fixtures,handle-backend}.ts — auto-fixtures + startBackend/getTestHeaders
   git diff origin/<default_branch>...HEAD     — for `add` mode analysis (platform root; default branch is main)
   (add mode) frontend routes + tRPC routes   — to derive URL patterns + selectors
-  (fix mode) test-results/**/error-context.md — the failing run's assertion + stack
+  (run + fix modes) e2e/test-results/failure-packets/*.md — one failure packet per failing test,
+                                             written by `node scripts/e2e-failure-packet.mjs` (see STEP R2)
+  (run + fix modes, fallback) e2e/test-results/**/error-context.md — when the branch has no packet script
   (fix mode) the PR/commit that last changed the asserted behavior (git log -S / blame)
   (fix mode) source + live UI (chrome-devtools MCP) — to prove stale-vs-regression
   (fix mode) the CI evidence: the `skaile_platform_e2e` Jenkins test report or Teams summary — did CI run and fail the test
@@ -130,6 +132,8 @@ READS
 WRITES
   (add + fix modes)
     platform/e2e/specs/**/<new-or-edited>.spec.ts
+  (run + fix modes)
+    platform/e2e/test-results/failure-packets/*.md   (generated, gitignored with test-results)
 
 MUST   read platform/e2e/CLAUDE.md and platform/e2e/README.md before executing or writing anything
 MUST   run pre-flight before every invocation (see Step 0)
@@ -138,6 +142,8 @@ MUST   use org-scoped slug-based URLs (`/acme/projects/<slug>/main/...`)
 MUST   use `page.addInitScript` for impersonation (pxl-mock-user + optional pxl-mock-roles)
 MUST   (add mode) gate writing behind explicit user approval of the proposed plan
 MUST   (add mode) live-inspect UI via chrome-devtools MCP before committing selectors (when live_inspect=true)
+MUST   (run + fix modes) build the failure packets (STEP R2) and read the packet of a failing test BEFORE you classify it, edit a spec or name a cause. On a branch without the packet script, read its `error-context.md` instead and say the packet was missing
+MUST   (run + fix modes) state every root-cause claim together with the evidence that would prove it wrong (from the packet: a step, a console or page error, a failed request, the ARIA snapshot; in the fallback: the error or the ARIA snapshot of `error-context.md`). A claim that nothing could falsify is a guess: say so
 MUST   (fix mode) classify EVERY failure as stale-test or regression WITH EVIDENCE (the commit/PR that changed behavior, the source, and a live-UI inspection for selector drift) BEFORE editing any spec
 MUST   (fix mode) confirm the FEATURE still works before calling a test "stale" — a passing sibling test, the control actually performing its action, the API returning data when called correctly. Burden of proof is on "stale"; if unproven, treat as a suspected regression
 MUST   (fix mode) treat a failing test as a SUSPECTED regression until it is CONFIRMED: it failed on CI (CI stops at `--max-failures`; tests it did not run count as "skipped") and it fails against the frontend built the CI way (`SKAILE_E2E_FRONTEND_MODE=preview`), not only under the Vite dev server. Missing proof never makes a test stale and never licenses a spec edit
@@ -302,8 +308,45 @@ IF mode = run
     - `--max-failures=3` bails after 3 failures so a cascade-fail doesn't dump 30+ failures into the agent's context. Drop it when investigating broad regressions.
     - `| tail -60` is enough for the dot summary + a couple of failure traces. For triage, re-run the failing spec alone with `--reporter=list` and no tail to see full traces.
 
-  STEP R2: Classify failures (if any)
-    For each failed test, match against the failure-mode table in `platform/e2e/README.md`:
+  STEP R2: Build the failure packets, then classify failures (if any)
+    Run the script from the platform root. STEP R1 leaves the shell in `e2e/`, while
+    `fix` mode comes here from F1 at the root, so do not use a relative `cd`:
+    ```bash
+    cd "$(git rev-parse --show-toplevel)" && node scripts/e2e-failure-packet.mjs e2e/test-results
+    ```
+    It prints one path per failing test (`e2e/test-results/failure-packets/<test>.md`).
+    A packet holds the error, the errors of earlier attempts (different errors mean a
+    flake), the test steps up to the failure (from `trace.zip`), console errors, uncaught
+    page errors and failed requests (from `failure-evidence.json`), the ARIA snapshot, and
+    the screenshot and trace paths. Read the packet of each failing test before anything
+    else.
+
+    CI evidence: the post-merge e2e gate is the Jenkins job `skaile_platform_e2e`, and
+    agents cannot download its artifacts (a decision on skaile-ai/platform#9918: Jenkins
+    does not publish packets for now). To get CI-built evidence, dispatch the GitHub
+    workflow `e2e.yml` (`workflow_dispatch` only) on the branch, then download its
+    `playwright-report` artifact, which holds `e2e/test-results`, and pass that folder:
+    ```bash
+    # One invocation: shell variables do not persist between tool calls.
+    before=$(date -u +%Y-%m-%dT%H:%M:%SZ) && gh workflow run e2e.yml -R skaile-ai/platform --ref <branch> &&
+      for i in $(seq 1 20); do
+        id=$(gh run list -R skaile-ai/platform --workflow e2e.yml --branch <branch> --event workflow_dispatch \
+          --created ">=$before" --json databaseId --jq '.[0].databaseId // empty')
+        [ -n "$id" ] && echo "run-id=$id" && break; sleep 5
+      done; [ -n "$id" ] || { echo "no dispatched run found after 100 s" >&2; false; }
+    gh run watch <run-id> -R skaile-ai/platform   # blocks until the run ends; the download fails before that
+    gh run download <run-id> -R skaile-ai/platform -n playwright-report -D /tmp/e2e-<run-id>
+    node scripts/e2e-failure-packet.mjs /tmp/e2e-<run-id>
+    ```
+    The `playwright-report` artifact of `e2e.yml` holds the `e2e/test-results` folder,
+    not the HTML report.
+
+    Fallback: if `scripts/e2e-failure-packet.mjs` does not exist (a branch from before
+    skaile-ai/platform#14520), read `e2e/test-results/**/error-context.md` instead, say
+    the packet was missing, and write `n/a (no packet)` in the evidence columns of the
+    reports that the evidence cannot fill.
+
+    For each failed test, match the packet against the failure-mode table in `platform/e2e/README.md`:
 
     | Cause category | Auto-recover? | Action |
     |---|---|---|
@@ -326,9 +369,9 @@ IF mode = run
     - Wall time: <Xs>
 
     ### Failures (after auto-recovery)
-    | # | Spec | Test | Category | Suggested action |
-    | 1 | <spec.ts:line> | <test name> | UI/API drift | Run `e2e-platform mode=fix` to triage stale-vs-regression + repair |
-    | 2 | <spec.ts:line> | <test name> | Persistence race | Run `e2e-platform mode=fix` (or add a wait after the confirming event, before reload) |
+    | # | Spec | Test | Category | Evidence (packet) | Suggested action |
+    | 1 | <spec.ts:line> | <test name> | UI/API drift | ARIA snapshot has heading "Bar", not "Foo" | Run `e2e-platform mode=fix` to triage stale-vs-regression + repair |
+    | 2 | <spec.ts:line> | <test name> | Persistence race | `POST /trpc/x.update -> 500` before the reload | Run `e2e-platform mode=fix` (or add a wait after the confirming event, before reload) |
 
     ### Recoveries applied
     - Killed N stale `skaile serve` subprocesses
@@ -369,8 +412,9 @@ IF mode = fix
       frontend. A stale bundle fakes BOTH failures and passes — refuse to
       triage against it (re-run Step 0's stale-service guard if unsure).
     - Run the failing scope with `--retries=0 --workers=1` (the real failure
-      mode, not retry-masked). Read the exact error and the per-test
-      `test-results/**/error-context.md` (it carries the assertion + stack).
+      mode, not retry-masked). Build the failure packets (STEP R2) and read
+      the packet of each failing test: the error, the steps, the browser
+      evidence and the ARIA snapshot.
     - If a failure does NOT reproduce locally on fresh services, it is flaky /
       infra, not a spec bug — handle via `mode=run` recovery and do NOT rewrite
       a spec that actually passes (that would be making a test lie in reverse).
@@ -382,6 +426,15 @@ IF mode = fix
     |---|---|---|
     | STALE | The product changed on purpose; the test still asserts the old shape (moved selector, renamed label, changed route, new required input) | The PR/commit that changed it (`git log -S "<symbol>"`, blame), a design spec/CLAUDE.md note, the current source, and — for selector/UI drift — a live chrome-devtools MCP inspection |
     | REGRESSION | The product broke; the red test is correct and is doing its job | The feature genuinely fails for a real user — not merely that a selector moved |
+
+    Write the first root-cause claim for each failure before you gather more
+    evidence, with the packet item that would prove it wrong. An uncaught page
+    error or a failed request argues against STALE only when it belongs to the
+    failing step: it happens during that step or just before it, on the page or
+    the procedure that the step uses. A request to a route or procedure removed
+    on purpose also fails, and that is evidence FOR stale (find the PR that
+    removed it). Console noise from other parts of the app is no evidence
+    either way.
 
     A failing test is a SUSPECTED regression until two proofs CONFIRM it.
     Without them the failure can be an artefact of the CI run or of your local
@@ -494,9 +547,13 @@ IF mode = fix
     ## E2E Fix — <timestamp>
 
     ### Triage
-    | # | Spec:line | Test | Verdict | Root cause (PR/commit) | Action |
-    | 1 | <spec.ts:line> | <name> | STALE | #<pr> relabelled X→Y | rewrote selector |
-    | 2 | <spec.ts:line> | <name> | REGRESSION | suspected #<pr> | REPORTED — needs product fix |
+    | # | Spec:line | Test | Verdict | Root cause (PR/commit) | Falsified by (packet) | Action |
+    | 1 | <spec.ts:line> | <name> | STALE | #<pr> relabelled X→Y | ARIA snapshot without "Y" | rewrote selector |
+    | 2 | <spec.ts:line> | <name> | REGRESSION | suspected #<pr> | no `x.update` 500 in failed requests | REPORTED — needs product fix |
+
+    ### Pilot measurement (skaile-ai/platform#9918; only while that issue is open)
+    | # | Fix attempts | First root-cause claim | Held? |
+    | 1 | <N> | <claim as first written in F2> | yes / no — <what proved it wrong> |
 
     ### Regressions found (NOT fixed here — left red on purpose)
     - <test> — <user-visible symptom> — suspected <commit/PR> — recommend <product fix>

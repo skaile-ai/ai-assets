@@ -162,6 +162,23 @@ It is a flake only when both hold:
 
 Otherwise treat it as related and fix it.
 
+## A failing e2e test (steps 6, 8 and 9)
+
+Before you edit a spec or the product for a red Playwright test, build the failure
+packets from the platform root and read the packet of that test:
+
+```bash
+node scripts/e2e-failure-packet.mjs e2e/test-results   # or the unpacked CI artifact folder
+```
+
+A packet holds the error, the errors of earlier attempts, the steps up to the failure,
+console errors, uncaught page errors, failed requests and the ARIA snapshot. Write the
+root cause together with the packet evidence that would prove it wrong, in the PR body's
+`Verified` section too. Triage the failure with `e2e-platform` `mode=fix`: it decides
+stale test or regression, and a regression is a product fix, never a weaker test. If the
+script does not exist yet (a branch from before skaile-ai/platform#14520), read
+`e2e/test-results/**/error-context.md` instead.
+
 ## Before the merge (step 12)
 
 Two green PRs that are each behind `main` have broken `main` together. Before every
