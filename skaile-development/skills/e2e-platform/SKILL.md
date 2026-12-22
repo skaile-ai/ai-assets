@@ -568,6 +568,9 @@ IF mode = fix
     While skaile-ai/platform#9918 is open, copy the "Pilot measurement" table
     into the fix PR body (also when no PR: comment it on skaile-ai/platform#9918),
     so the pilot can be measured from GitHub; a table left only in chat is lost.
+    Append it, never replace the body (that drops `Closes #<n>`):
+    `gh pr view <pr> --json body -q .body > /tmp/pr-body.md`, stop if the file is
+    empty, add the table at the end, then `gh pr edit <pr> --body-file /tmp/pr-body.md`.
 
   EMIT   [e2e-platform] fix_complete stale=<N> regressions=<N> rewritten=<N> deleted=<N>
 
