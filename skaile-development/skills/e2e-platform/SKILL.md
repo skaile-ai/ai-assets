@@ -327,12 +327,14 @@ IF mode = run
     workflow `e2e.yml` (`workflow_dispatch` only) on the branch, then download its
     `playwright-report` artifact, which holds `e2e/test-results`, and pass that folder:
     ```bash
-    before=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-    gh workflow run e2e.yml -R skaile-ai/platform --ref <branch>
-    # The new run appears after a few seconds; take only a run created after the dispatch.
-    gh run list -R skaile-ai/platform --workflow e2e.yml --branch <branch> --event workflow_dispatch \
-      --created ">=$before" --json databaseId --jq '.[0].databaseId'   # empty: wait and ask again
-    gh run watch <run-id> -R skaile-ai/platform --exit-status   # the download fails while it runs; a red run is expected
+    # One invocation: shell variables do not persist between tool calls.
+    before=$(date -u +%Y-%m-%dT%H:%M:%SZ) && gh workflow run e2e.yml -R skaile-ai/platform --ref <branch> &&
+      for i in $(seq 1 20); do
+        id=$(gh run list -R skaile-ai/platform --workflow e2e.yml --branch <branch> --event workflow_dispatch \
+          --created ">=$before" --json databaseId --jq '.[0].databaseId')
+        [ -n "$id" ] && echo "run-id=$id" && break; sleep 5
+      done
+    gh run watch <run-id> -R skaile-ai/platform   # blocks until the run ends; the download fails before that
     gh run download <run-id> -R skaile-ai/platform -n playwright-report -D /tmp/e2e-<run-id>
     node scripts/e2e-failure-packet.mjs /tmp/e2e-<run-id>
     ```
