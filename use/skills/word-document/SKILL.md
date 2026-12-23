@@ -2,7 +2,7 @@
 name: word-document
 description: "Create or edit an organization's Microsoft Word (.docx) documents with the Word MCP, starting from the organization's own template when one exists and from the neutral blank baseline otherwise. Use for reports, letters, memos, minutes and other Word deliverables that must keep Named styles, numbering, headers, footers and fields intact; do not use for read-only summaries or non-.docx files."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   stage: "alpha"
   source: "NEW"
   requires:
@@ -52,10 +52,12 @@ or for files that are not `.docx`.
 
 ## Core workflow
 
-1. **Find the organization's template.** Call `template.find`, which searches
-   for `.docx` files under `DOCX_MCP_ROOT`, narrowed by `DOCX_MCP_TEMPLATE_GLOB`
-   only where the session sets it, so it may list every document in the
-   workspace. Use a file only if it is clearly the organization's template; if
+1. **Find the organization's template.** Call `template.find` with `path`: the
+   workspace folder (`/skaile/workspace` in a Skaile session), or the folder or
+   mount the user names. Without `path` it walks the whole `DOCX_MCP_ROOT` with
+   every mounted folder, which is slow and can stop early (`truncated: true`).
+   The result may be every document in that folder: `DOCX_MCP_TEMPLATE_GLOB`
+   narrows it only where the session sets it. Use a file only if it is clearly the organization's template; if
    the choice is not obvious, ask the user. Never derive from an ordinary draft.
 2. **Start the document.** If a template was found, call `document.create_from`
    with it. If none exists, call `document.create_blank` and tell the user the

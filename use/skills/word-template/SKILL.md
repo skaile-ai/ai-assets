@@ -2,7 +2,7 @@
 name: word-template
 description: "Client-specific example; for generic Word documents use word-document. Create or edit organization-standard Microsoft Word (.docx) documents with a bundled house template and writing guide. Use when a deliverable must preserve the template's branding, heading numbering, headers, footers, bullets, or Word-native structure; do not use for unrelated Word documents or read-only summaries."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   stage: "alpha"
   source: "NEW"
   requires:
@@ -42,9 +42,9 @@ missing capability instead of producing a degraded substitute.
 
 For a new document:
 
-1. Find `assets/Standard Document Template.docx` with `template.find`, prefer the
-   canonical `.skaile/assets/skill/word-template/` copy, and load a detached copy
-   with `document.create_from`.
+1. Find `assets/Standard Document Template.docx` with `template.find` and
+   `path: ".skaile/assets/skill/word-template"`, and load a detached copy with
+   `document.create_from`.
 2. Read the copy with `outline.get`; use only block IDs returned for that handle.
 3. Replace the title, set document properties, and compose content with the
    template's Named styles.

@@ -64,12 +64,12 @@ authority for final field refresh. LibreOffice rendering has tested refresh for
 
 ## Create a new document
 
-1. Call `template.find` and select the exact bundled template named
-   `Standard Document Template.docx`. Platform materialization may expose both
-   the canonical asset and a driver-staged copy; prefer the path under
-   `.skaile/assets/skill/word-template/assets/`. If that path is absent and
-   several matches remain, verify that their SHA-256 hashes are identical before
-   selecting one; stop if the file is absent or the candidates differ.
+1. Call `template.find` with `path: ".skaile/assets/skill/word-template"`
+   (relative to `DOCX_MCP_ROOT`) and select the exact bundled template named
+   `Standard Document Template.docx`. If that folder does not exist, call it again
+   with the folder of this skill as `path`; when several matches remain, verify
+   that their SHA-256 hashes are identical before selecting one. Stop if the file
+   is absent or the candidates differ.
 2. Call `document.create_from`. The returned detached handle has no save target,
    so the template cannot be overwritten by a targetless save.
 3. Call `outline.get`. Locate the `Title` placeholder Block and empty `BodyText`

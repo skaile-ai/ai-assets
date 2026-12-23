@@ -22,10 +22,13 @@ the installed tool descriptions.
 
 ## Choose the starting point
 
-1. Call `template.find`. It searches for `.docx` files under `DOCX_MCP_ROOT`;
-   `DOCX_MCP_TEMPLATE_GLOB` narrows the search only where the session sets it,
-   so the result may be every document in the workspace rather than a curated
-   template list.
+1. Call `template.find` with `path`: the workspace folder (`/skaile/workspace`
+   in a Skaile session), or the folder or mount the user names. Without `path` it
+   walks the whole `DOCX_MCP_ROOT` with every mounted folder.
+   `DOCX_MCP_TEMPLATE_GLOB` narrows the search only where the session sets it, so
+   the result may be every document in that folder rather than a curated template
+   list. `truncated: true` means that the search stopped early: search a smaller
+   folder. `skipped` lists folders it could not read.
 2. Select the organization's template:
    - One clear candidate: use it.
    - Several candidates: prefer the one the user or the project names; if the
