@@ -48,7 +48,8 @@ For a new document:
 2. Read the copy with `outline.get`; use only block IDs returned for that handle.
 3. Replace the title, set document properties, and compose content with the
    template's Named styles.
-4. Save to an explicit new path under `DOCX_MCP_ROOT`.
+4. Save to an explicit new path in the workspace folder (`/skaile/workspace` in a
+   Skaile session), or in the folder or mount the user names.
 5. Render and inspect a PDF, then leave final pagination and field sign-off to
    Microsoft Word.
 

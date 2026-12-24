@@ -71,8 +71,10 @@ or for files that are not `.docx`.
    style provides.
 5. **Set properties and fields.** Set `title` and `creator` with
    `document.set_properties`, then call `document.mark_fields_dirty`.
-6. **Save under `DOCX_MCP_ROOT`.** Save a new document to an explicit `.docx`
-   path under `DOCX_MCP_ROOT`; a created handle has no save target. Save an
+6. **Save where the user can see it.** Save a new document to an explicit
+   `.docx` path in the workspace folder, or in the folder or mount the user
+   names; a created handle has no save target. Never save next to those folders:
+   the server allows it, but the user does not see the file there. Save an
    edited document to a new path when the original must stay unchanged.
 7. **Render when asked.** When the user asks for a PDF, or before handing over a
    new document, call `document.render` and inspect the result.
@@ -86,6 +88,7 @@ or for files that are not `.docx`.
   formatting.
 - Changed prose follows the organization's style guide, or the default writing
   rules where it has none.
-- The DOCX is saved under `DOCX_MCP_ROOT`; a requested PDF was rendered.
+- The DOCX is saved in the workspace folder, or in the folder or mount the user
+  named; a requested PDF was rendered.
 - Any capability the server lacks, and any remaining manual Word work, is
   disclosed.

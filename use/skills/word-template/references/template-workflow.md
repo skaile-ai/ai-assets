@@ -87,7 +87,9 @@ authority for final field refresh. LibreOffice rendering has tested refresh for
 9. Use the current Word MCP composition tools for tables, body images, or fields
    when the requested document needs them. Preserve the existing footer fields.
 10. Re-read the outline and verify order, styles, and computed numbers.
-11. Save to an explicit new `.docx` path under `DOCX_MCP_ROOT`.
+11. Save to an explicit new `.docx` path in the workspace folder
+    (`/skaile/workspace` in a Skaile session), or in the folder or mount the user
+    names.
 12. Render a PDF, inspect it, and arrange final sign-off in Microsoft Word.
 
 ## Edit an existing document

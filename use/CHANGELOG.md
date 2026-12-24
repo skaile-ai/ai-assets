@@ -9,7 +9,7 @@
 - `word-document` 0.1.0: generic skill for creating or editing an organization's Word documents with the Word MCP. Finds the org's own template with `template.find` (`document.create_from`), falls back to `document.create_blank`, edits with `document.open`, composes with Named styles, saves under `DOCX_MCP_ROOT` and renders PDF on request. Derived from `word-template` with every client-specific item removed (skaile-ai/platform#6433).
 
 ### Changed
-- `word-document` 0.1.1 and `word-template` 0.1.1: `template.find` is called with a `path`, because the Word server's root now covers the mounted folders and a search without `path` would list them all (skaile-ai/platform#12329).
+- `word-document` 0.1.1 and `word-template` 0.1.1: `template.find` is called with a `path`, because the Word server's root now covers the mounted folders and a search without `path` would list them all (skaile-ai/platform#12329); new files go to the workspace folder or the folder the user names, not anywhere under the wider root.
 - `use-skills-sh`: the scaffolding pointer names the skaile CLI's bundled `authoring-skaile-assets` skill instead of the retired `skill-builder`.
 - `DOMAIN.md`: the `docs:` key and the `docs/` Building Blocks row are gone (there is no `docs/` folder here).
 - `word-document` and `word-template` (and their `references/` workflows): point at the Word server's own MCP `initialize` instructions for runtime guidance instead of the `mcp/docx` catalog body, which now carries only a source pointer and the tool list (word-mcp 0.8.0+).
