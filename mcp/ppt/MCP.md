@@ -7,7 +7,7 @@ description: "Use when an agent needs to author, modify, review, render, or expo
   fills), update chart data in existing charts, render slides to PNG/JPG/SVG at low
   or high fidelity, and export to PPTX/PDF/HTML/PNG-batch/JPG-batch/SVG-batch/outline-text.
   Stateful Apache POI 5.5.x + LibreOffice engine over stdio, 52 tools."
-version: 1.2.1 # mcp-catalog-version
+version: 1.2.2 # mcp-catalog-version
 transport: stdio
 # Start the JVM on the first tool call, not at session start.
 lazy: true
@@ -18,12 +18,15 @@ args:
   - -jar
   - ${recipe:ppt:lib}/ppt-mcp.jar
 env:
-  MCPO_ALLOWED_ROOT: /skaile/workspace
+  # The session root (`/skaile` in a Skaile session), so that mounted folders next to
+  # `workspace/` are reachable (skaile-ai/platform#12329).
+  MCPO_ALLOWED_ROOT: ${workspace}
   # Must sit under MCPO_ALLOWED_ROOT: unset, the server defaults it to
   # $HOME/.mcpo-ppt/templates, outside the root, and exits at startup.
   # Keep the prefix in sync with MCPO_ALLOWED_ROOT: a mismatch is a startup
-  # crash, not a fallback.
-  MCPO_TEMPLATE_DIR: /skaile/workspace/.mcpo-ppt/templates
+  # crash, not a fallback. It stays in the `workspace/` folder, where templates that
+  # users already uploaded are.
+  MCPO_TEMPLATE_DIR: ${workspace}/workspace/.mcpo-ppt/templates
   SOFFICE_PATH: ${recipe:ppt:bin}/soffice
   JAVA_HOME: ${recipe:ppt}
 keywords:

@@ -2,7 +2,7 @@
 name: word-document
 description: "Create or edit an organization's Microsoft Word (.docx) documents with the Word MCP, starting from the organization's own template when one exists and from the neutral blank baseline otherwise. Use for reports, letters, memos, minutes and other Word deliverables that must keep Named styles, numbering, headers, footers and fields intact; do not use for read-only summaries or non-.docx files."
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   stage: "alpha"
   source: "NEW"
   requires:
@@ -52,11 +52,13 @@ or for files that are not `.docx`.
 
 ## Core workflow
 
-1. **Find the organization's template.** Call `template.find`, which searches
-   for `.docx` files under `DOCX_MCP_ROOT`, narrowed by `DOCX_MCP_TEMPLATE_GLOB`
-   only where the session sets it, so it may list every document in the
-   workspace. Use a file only if it is clearly the organization's template; if
-   the choice is not obvious, ask the user. Never derive from an ordinary draft.
+1. **Find the organization's template.** Call `template.find` with `path`: the
+   workspace folder (`/skaile/workspace` in a Skaile session), or the folder or
+   mount the user names. Without `path` it walks the whole `DOCX_MCP_ROOT` with
+   every mounted folder, which is slow and can stop early (`truncated: true`).
+   The result may be every document in that folder: `DOCX_MCP_TEMPLATE_GLOB`
+   narrows it only where the session sets it. Use a file only if it is clearly
+   the organization's template; if the choice is not obvious, ask the user. Never derive from an ordinary draft.
 2. **Start the document.** If a template was found, call `document.create_from`
    with it. If none exists, call `document.create_blank` and tell the user the
    result uses the neutral baseline, not a house template. To change an existing
@@ -69,9 +71,11 @@ or for files that are not `.docx`.
    style provides.
 5. **Set properties and fields.** Set `title` and `creator` with
    `document.set_properties`, then call `document.mark_fields_dirty`.
-6. **Save under `DOCX_MCP_ROOT`.** Save a new document to an explicit `.docx`
-   path under `DOCX_MCP_ROOT`; a created handle has no save target. Save an
-   edited document to a new path when the original must stay unchanged.
+6. **Save where the user can see it.** Save a new document to an explicit
+   `.docx` path in the workspace folder, or in the folder or mount the user
+   names; a created handle has no save target. Never save in the
+   session root itself (`/skaile`): the server allows it, but the user does not
+   see the file there. Save an edited document to a new path when the original must stay unchanged.
 7. **Render when asked.** When the user asks for a PDF, or before handing over a
    new document, call `document.render` and inspect the result.
 
@@ -84,6 +88,7 @@ or for files that are not `.docx`.
   formatting.
 - Changed prose follows the organization's style guide, or the default writing
   rules where it has none.
-- The DOCX is saved under `DOCX_MCP_ROOT`; a requested PDF was rendered.
+- The DOCX is saved in the workspace folder, or in the folder or mount the user
+  named; a requested PDF was rendered.
 - Any capability the server lacks, and any remaining manual Word work, is
   disclosed.

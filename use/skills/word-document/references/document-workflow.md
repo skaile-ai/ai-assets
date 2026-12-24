@@ -22,10 +22,13 @@ the installed tool descriptions.
 
 ## Choose the starting point
 
-1. Call `template.find`. It searches for `.docx` files under `DOCX_MCP_ROOT`;
-   `DOCX_MCP_TEMPLATE_GLOB` narrows the search only where the session sets it,
-   so the result may be every document in the workspace rather than a curated
-   template list.
+1. Call `template.find` with `path`: the workspace folder (`/skaile/workspace`
+   in a Skaile session), or the folder or mount the user names. Without `path` it
+   walks the whole `DOCX_MCP_ROOT` with every mounted folder.
+   `DOCX_MCP_TEMPLATE_GLOB` narrows the search only where the session sets it, so
+   the result may be every document in that folder rather than a curated template
+   list. `truncated: true` means that the search stopped early: search a smaller
+   folder. `skipped` lists folders it could not read.
 2. Select the organization's template:
    - One clear candidate: use it.
    - Several candidates: prefer the one the user or the project names; if the
@@ -75,7 +78,8 @@ the installed tool descriptions.
    template's existing header and footer fields.
 10. Re-read the outline and verify order, styles and computed numbers (the
     `number` field from `outline.get`).
-11. Save to an explicit new `.docx` path under `DOCX_MCP_ROOT`.
+11. Save to an explicit new `.docx` path in the workspace folder, or in the
+    folder or mount the user names.
 12. Render a PDF when asked, or before handing over a new document.
 
 ## Edit an existing document
@@ -132,11 +136,12 @@ Layout section, say the server cannot set it and list it as manual Word work.
 ## PDF export
 
 Call `document.render` to produce a PDF of the live handle, including unsaved
-edits. It does not save the document or change its save target. An explicit
-target must end in `.pdf` and sit inside `DOCX_MCP_ROOT` or scratch in an
-existing directory; otherwise the server returns a scratch path. The PDF is a
-LibreOffice approximation: fonts, line breaks and pagination can differ from
-Word.
+edits. It does not save the document or change its save target. For a PDF the
+user keeps, name a target in the workspace folder, or in the folder or mount the
+user names. An explicit target must end in `.pdf` and sit inside
+`DOCX_MCP_ROOT` or scratch in an existing directory; otherwise the server
+returns a scratch path. The PDF is a LibreOffice approximation: fonts, line
+breaks and pagination can differ from Word.
 
 ## Disclose house-rule gaps
 

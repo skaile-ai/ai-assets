@@ -1,7 +1,7 @@
 ---
 name: word
 description: "A stateful Word (.docx) engine for source-free document creation, Template composition, and editing a real document in place instead of regenerating it. Its 40 tools expose a neutral blank-package baseline; identity-bound Blocks across body, headers, footers and text boxes; Named styles and resolved style audits; scoped text, paragraph and table composition; live PDF previews; core properties and Word fields; PNG/JPEG replacement and insertion; and complete Revision/Comment collaboration, including a one-call before/after review of a marked-up document. document.save backs up, verifies the OOXML Part inventory and content, and atomically replaces the target. Use it when creating a new document or preserving a Template, numbering, review markup, media and package fidelity."
-version: 0.11.0 # mcp-catalog-version
+version: 0.11.1 # mcp-catalog-version
 transport: stdio
 # Start the JVM on the first tool call, not at session start.
 lazy: true
@@ -16,14 +16,19 @@ env:
   # startup and refuses to start unbound (ADR-0006, ADR-0002 in skaile-ai/word-mcp).
   # Unlike the excel-mcp sibling this is a real per-session path, not `/` — word-mcp's
   # own design explicitly rejects an "effectively open" default root.
+  # `${workspace}` is the session root (`/skaile` in a Skaile session), not the
+  # `workspace/` folder in it: SharePoint and other mounts sit next to that folder, and
+  # with the narrower root no mounted document could be opened (skaile-ai/platform#12329).
+  # A `template.find` without `path` walks this whole root, mounts included, so callers
+  # pass a `path`.
   # Unset on purpose: DOCX_MCP_MAX_OPEN_HANDLES (default 32; past it document.open
   # fails HANDLE_LIMIT_REACHED, and document.list_handles finds handles to save or
   # close) and DOCX_MCP_HANDLE_IDLE_MINUTES (default 30, 0 = off; the next open
   # releases handles unused that long, never one with unsaved changes).
   # document.save keeps the last 3 backups per file in .docx-backups/ at the root of
-  # DOCX_MCP_ROOT, not next to the saved file, so they show up as workspace-root
-  # clutter in a synced workspace.
-  DOCX_MCP_ROOT: /skaile/workspace
+  # DOCX_MCP_ROOT, not next to the saved file: outside the workspace folder and outside
+  # every mount.
+  DOCX_MCP_ROOT: ${workspace}
   DOCX_MCP_SOFFICE_PATH: ${recipe:word:bin}/soffice
   JAVA_HOME: ${recipe:word}
 keywords:
