@@ -136,13 +136,12 @@ Layout section, say the server cannot set it and list it as manual Word work.
 ## PDF export
 
 Call `document.render` to produce a PDF of the live handle, including unsaved
-edits. It does not save the document or change its save target. An explicit
-target must end in `.pdf` and sit inside `DOCX_MCP_ROOT` or scratch in an
-existing directory; otherwise the server returns a scratch path. For a PDF the
+edits. It does not save the document or change its save target. For a PDF the
 user keeps, name a target in the workspace folder, or in the folder or mount the
-user names. The PDF is a
-LibreOffice approximation: fonts, line breaks and pagination can differ from
-Word.
+user names. An explicit target must end in `.pdf` and sit inside
+`DOCX_MCP_ROOT` or scratch in an existing directory; otherwise the server
+returns a scratch path. The PDF is a LibreOffice approximation: fonts, line
+breaks and pagination can differ from Word.
 
 ## Disclose house-rule gaps
 
